@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Arcane Academy – Math Battle</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121826;
+      color: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 40px;
+    }
+    #game {
+      border: 2px solid #4f46e5;
+      padding: 20px;
+      border-radius: 10px;
+      width: 400px;
+      background: #1f2937;
+    }
+    .hp-bar {
+      margin: 10px 0;
+    }
+    .label {
+      font-weight: bold;
+    }
+    input {
+      padding: 6px;
+      margin-top: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #6b7280;
+      cursor: default;
+    }
+    #log {
+      margin-top: 15px;
+      min-height: 60px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <h2>Arcane Academy – Math Battle</h2>
+
+    <div class="hp-bar">
+      <span class="label">Player HP:</span>
+      <span id="playerHp"></span>
+    </div>
+    <div class="hp-bar">
+      <span class="label">Monster HP:</span>
+      <span id="monsterHp"></span>
+    </div>
+
+    <hr>
+
+    <div id="questionArea">
+      <p id="questionText"></p>
+      <input id="answerInput" type="number" placeholder="Type your answer...">
+      <button id="submitBtn">Cast Spell</button>
+    </div>
+
+    <div id="log"></div>
+  </div>
+
+  <script>
+    // --- Core game state ---
+    const player = { hp: 50, maxHp: 50 };
+    const monster = { hp: 40, maxHp: 40 };
+
+    const playerHpEl = document.getElementById('playerHp');
+    const monsterHpEl = document.getElementById('monsterHp');
+    const questionTextEl = document.getElementById('questionText');
+    const answerInputEl = document.getElementById('answerInput');
+    const submitBtnEl = document.getElementById('submitBtn');
+    const logEl = document.getElementById('log');
+
+    let currentQuestion = null;
+
+    // --- Utility: update HP display ---
+    function updateHp() {
+      playerHpEl.textContent = `${player.hp} / ${player.maxHp}`;
+      monsterHpEl.textContent = `${monster.hp} / ${monster.maxHp}`;
+    }
+
+    // --- Generate a random math question ---
+    function generateQuestion() {
+      const a = Math.floor(Math.random() * 10) + 1;  // 1–10
+      const b = Math.floor(Math.random() * 10) + 1;
+      const op = Math.random() < 0.5 ? '+' : '-';
+
+      let text, answer;
+      if (op === '+') {
+        text = `What is ${a} + ${b}?`;
+        answer = a + b;
+      } else {
+        text = `What is ${a} - ${b}?`;
+        answer = a - b;
+      }
+
+      currentQuestion = { text, answer };
+      questionTextEl.textContent = text;
+      answerInputEl.value = '';
+      logEl.textContent = '';
+    }
+
+    // --- Player turn: check answer and deal damage ---
+    function playerTurn() {
+      const userAnswer = Number(answerInputEl.value);
+
+      if (Number.isNaN(userAnswer)) {
+        logEl.textContent = 'That is not a number. Try again.';
+        return;
+      }
+
+      if (userAnswer === currentQuestion.answer) {
+        const damage = Math.floor(Math.random() * 8) + 5; // 5–12
+        monster.hp = Math.max(monster.hp - damage, 0);
+        logEl.textContent = `Correct! You cast Prime Burst and deal ${damage} damage.`;
+      } else {
+        logEl.textContent = `Incorrect. The spell fizzles...`;
+      }
+
+      updateHp();
+      checkBattleEnd();
+
+      if (monster.hp > 0) {
+        // Monster gets a turn after a short delay
+        submitBtnEl.disabled = true;
+        setTimeout(monsterTurn, 1000);
+      }
+    }
+
+    // --- Monster turn: simple attack ---
+    function monsterTurn() {
+      const damage = Math.floor(Math.random() * 6) + 3; // 3–8
+      player.hp = Math.max(player.hp - damage, 0);
+      logEl.textContent += `\nThe monster strikes back for ${damage} damage!`;
+      updateHp();
+      checkBattleEnd();
+
+      if (player.hp > 0 && monster.hp > 0) {
+        // New question for next round
+        generateQuestion();
+        submitBtnEl.disabled = false;
+      }
+    }
+
+    // --- Check win/lose conditions ---
+    function checkBattleEnd() {
+      if (monster.hp <= 0) {
+        logEl.textContent = 'You defeated the monster! Knowledge crystals glow brighter...';
+        submitBtnEl.disabled = true;
+        questionTextEl.textContent = 'Battle complete.';
+      } else if (player.hp <= 0) {
+        logEl.textContent = 'You were defeated. The corrupted knowledge grows stronger...';
+        submitBtnEl.disabled = true;
+        questionTextEl.textContent = 'Game over.';
+      }
+    }
+
+    // --- Hook up button ---
+    submitBtnEl.addEventListener('click', playerTurn);
+
+    // --- Init game ---
+    updateHp();
+    generateQuestion();
+  </script>
+</body>
+</html>
