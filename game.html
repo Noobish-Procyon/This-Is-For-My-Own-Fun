@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Arcane Academy – Spell Battle</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121826;
+      color: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 40px;
+    }
+    #game {
+      border: 2px solid #4f46e5;
+      padding: 20px;
+      border-radius: 10px;
+      width: 420px;
+      background: #1f2937;
+    }
+    .hp-bar { margin: 10px 0; }
+    .label { font-weight: bold; }
+    input, select {
+      padding: 6px;
+      margin-top: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #6b7280;
+      cursor: default;
+    }
+    #log {
+      margin-top: 15px;
+      min-height: 60px;
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <h2>Arcane Academy – Spell Battle</h2>
+
+    <div class="hp-bar">
+      <span class="label">Player HP:</span>
+      <span id="playerHp"></span>
+    </div>
+    <div class="hp-bar">
+      <span class="label">Monster HP:</span>
+      <span id="monsterHp"></span>
+    </div>
+
+    <div class="hp-bar">
+      <span class="label">Level:</span>
+      <span id="playerLevel"></span>
+    </div>
+    <div class="hp-bar">
+      <span class="label">XP:</span>
+      <span id="playerXp"></span>
+    </div>
+
+    <hr>
+
+    <div id="questionArea">
+      <p id="questionText"></p>
+
+      <label class="label">Choose Spell:</label>
+      <select id="spellSelect"></select>
+
+      <input id="answerInput" type="number" placeholder="Type your answer...">
+      <button id="submitBtn">Cast Spell</button>
+    </div>
+
+    <div id="log"></div>
+  </div>
+
+  <script>
+    // --- Player state ---
+    const player = {
+      hp: 50,
+      maxHp: 50,
+      level: 1,
+      xp: 0,
+      xpToNext: 30,
+      spells: [
+        { name: "Spark Bolt", levelReq: 1, baseDamage: 6 },
+        { name: "Prime Burst", levelReq: 2, baseDamage: 10 },
+        { name: "Arcane Nova", levelReq: 3, baseDamage: 15 }
+      ]
+    };
+
+    // --- Monster state ---
+    const monster = { hp: 40, maxHp: 40 };
+
+    // --- DOM elements ---
+    const playerHpEl = document.getElementById('playerHp');
+    const monsterHpEl = document.getElementById('monsterHp');
+    const playerLevelEl = document.getElementById('playerLevel');
+    const playerXpEl = document.getElementById('playerXp');
+    const questionTextEl = document.getElementById('questionText');
+    const answerInputEl = document.getElementById('answerInput');
+    const submitBtnEl = document.getElementById('submitBtn');
+    const logEl = document.getElementById('log');
+    const
